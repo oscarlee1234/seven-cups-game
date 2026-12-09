@@ -1,5 +1,12 @@
 (() => {
   const CUP_COLORS = ["A", "B", "C", "D", "C", "B", "A"];
+  const CUP_POS_HINTS = ["最小", "偏小", "稍小", "正中", "稍大", "偏大", "最大"];
+  const COLOR_CLUES = {
+    A: "A 色不是最小就是最大",
+    B: "B 色是偏小或偏大",
+    C: "C 色靠近中間（稍小或稍大）",
+    D: "D 色一定是正中間那杯",
+  };
   const MAX_SUM = 30;
   const MAX_PER_DIGIT = 2;
 
@@ -278,7 +285,7 @@
       card.innerHTML = `
         <span class="cup-color-tag">${color} 色</span>
         <div class="cup-die ${val === null ? "empty" : ""}">${val === null ? "?" : val}</div>
-        <span class="cup-pos-label">第 ${i + 1} 杯</span>
+        <span class="cup-pos-label">${CUP_POS_HINTS[i]}</span>
       `;
 
       if (!isLocked) {
@@ -427,9 +434,10 @@
         : `等待 ${opp.name} 先出杯…`;
     } else if (state.subphase === "second_pick") {
       const fc = table.firstCup;
+      const clue = COLOR_CLUES[fc.color] || "";
       banner.textContent = firstIsMe
         ? `你出了 ${fc.color} 色杯，等待 ${opp.name} 應戰…`
-        : `${opp.name} 出了 ${fc.color} 色杯！請選擇你的杯子應戰`;
+        : `${opp.name} 出了 ${fc.color} 色杯！（${clue}）請選杯應戰`;
     } else if (state.subphase === "round_reveal") {
       banner.textContent = "雙方亮牌！";
     }
@@ -547,7 +555,7 @@
       card.innerHTML = `
         <span class="cup-color-tag">${cup.color} 色</span>
         <div class="cup-die">${cup.value}</div>
-        <span class="cup-pos-label">${cup.used ? "已出" : `第 ${cup.index + 1} 杯`}</span>
+        <span class="cup-pos-label">${cup.used ? "已出" : CUP_POS_HINTS[cup.index]}</span>
       `;
       if (canPick) {
         card.addEventListener("click", () => {

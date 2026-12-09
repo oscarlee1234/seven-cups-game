@@ -73,9 +73,30 @@
         </div>
 
         <div class="quick-rules">
-          <div class="qr-item"><strong>杯子順序</strong><span>A B C D C B A（同字母同色）</span></div>
-          <div class="qr-item"><strong>部署規則</strong><span>左小右大（≥）、總點數 ≤ 30、0～9 各最多 2 枚</span></div>
-          <div class="qr-item"><strong>勝負規則</strong><span>先手出杯只露顏色 → 後手應戰 → 點數大者勝，先 4 勝贏</span></div>
+          <div class="qr-title">10 秒看懂玩法</div>
+          <div class="visual-example">
+            <div class="ve-cup color-A"><span>A</span><small>最小</small></div>
+            <div class="ve-cup color-B"><span>B</span><small>偏小</small></div>
+            <div class="ve-cup color-C"><span>C</span><small>稍小</small></div>
+            <div class="ve-cup color-D"><span>D</span><small>正中</small></div>
+            <div class="ve-cup color-C"><span>C</span><small>稍大</small></div>
+            <div class="ve-cup color-B"><span>B</span><small>偏大</small></div>
+            <div class="ve-cup color-A"><span>A</span><small>最大</small></div>
+          </div>
+          <div class="qr-steps">
+            <div class="qr-step">
+              <span class="step-num">1</span>
+              <span>把 <strong>0～9</strong> 藏進 7 個杯子：<strong>由左到右越來越大</strong>、總和 <strong>≤ 30</strong>、同數字最多用 2 次。</span>
+            </div>
+            <div class="qr-step">
+              <span class="step-num">2</span>
+              <span>先手出杯<strong>只露顏色</strong>！例如看到 <strong>A 色</strong> = 不是最小就是最大，看到 <strong>D 色</strong> = 一定是正中間。</span>
+            </div>
+            <div class="qr-step">
+              <span class="step-num">3</span>
+              <span>後手選杯應戰 → 同時亮牌，<strong>點數大者得 1 分</strong>並換他先出，<strong>先拿 4 勝就贏！</strong></span>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -268,15 +289,38 @@
         <button id="closeRulesBtn" class="btn-icon" type="button">✕</button>
       </div>
       <div class="modal-body">
-        <ul>
-          <li><strong>杯子配置：</strong>每人各有 7 個杯子，由左至右顏色固定為 <code>A - B - C - D - C - B - A</code>（同字母同色）。</li>
-          <li><strong>骰子庫：</strong>每人各自擁有 0～9 的骰子各 2 枚（每個數字最多用 2 次）。</li>
-          <li><strong>秘密部署：</strong>每個杯子放 1 枚骰子，<strong>7 杯總點數 ≤ 30</strong>，且<strong>右邊杯子的點數必須 ≥ 左邊杯子</strong>。</li>
-          <li><strong>出杯心理戰：</strong>首回合隨機決定先手。先手選一個杯子放到桌上，<strong>後手只看得到顏色</strong>（不知道是左邊還右邊的杯子，也不知道點數），接著後手選一個杯子應戰。</li>
-          <li><strong>比大小與勝負：</strong>雙方亮牌，點數大者得 1 分，並成為下一回合的先手。</li>
-          <li><strong>平手規則：</strong>雙方點數相同時都不加分、兩杯消耗，下一回合仍由上一回合的先手繼續先出。</li>
-          <li><strong>獲勝條件：</strong>先拿到 <strong>4 勝</strong>者立即獲勝！若 7 回合打完沒人達 4 勝，則勝場較多者勝（同分則平手）。</li>
-        </ul>
+        <div class="guide-section">
+          <h4>① 準備階段：把數字藏進 7 個杯子</h4>
+          <p class="guide-desc">顏色左右對稱，數字必須<strong>由左到右越來越大（可相等）</strong>，全部加起來 <strong>≤ 30</strong>，每個數字（0～9）最多用 2 次。</p>
+          <div class="guide-example-row">
+            <div class="ge-item color-A"><span class="ge-tag">A</span><strong>0</strong><small>最小</small></div>
+            <div class="ge-item color-B"><span class="ge-tag">B</span><strong>1</strong><small>偏小</small></div>
+            <div class="ge-item color-C"><span class="ge-tag">C</span><strong>2</strong><small>稍小</small></div>
+            <div class="ge-item color-D"><span class="ge-tag">D</span><strong>5</strong><small>正中</small></div>
+            <div class="ge-item color-C"><span class="ge-tag">C</span><strong>6</strong><small>稍大</small></div>
+            <div class="ge-item color-B"><span class="ge-tag">B</span><strong>8</strong><small>偏大</small></div>
+            <div class="ge-item color-A"><span class="ge-tag">A</span><strong>8</strong><small>最大</small></div>
+          </div>
+          <p class="guide-caption">▲ 合法範例：0+1+2+5+6+8+8 = 30 點。你可以把小數字拿去送頭，把點數集中做大牌！</p>
+        </div>
+
+        <div class="guide-section">
+          <h4>② 出杯心理戰：看顏色猜大小</h4>
+          <ul class="guide-list">
+            <li>先手選一個杯子放到桌上，<strong>後手只看得到顏色</strong>（不知道是左邊還右邊）。</li>
+            <li>例如對方出 <strong>A 色</strong>：可能是超小的 <code>0</code>（騙你大牌），也可能是超大的 <code>8</code>（直接壓死你）！</li>
+            <li>對方出 <strong>D 色</strong>：因為只有一杯，一定是對方正中間的數字。</li>
+          </ul>
+        </div>
+
+        <div class="guide-section">
+          <h4>③ 亮牌比大小，先拿 4 勝就贏！</h4>
+          <ul class="guide-list">
+            <li><strong>點數大者勝</strong>：得 1 分，下一回合由<strong>勝方先出杯</strong>。</li>
+            <li><strong>點數相同（平手）</strong>：雙方都不加分、兩杯消耗，下一回合<strong>由原先手繼續先出</strong>。</li>
+            <li>先達 <strong>4 勝</strong>立即獲勝；若 7 回合打完沒人達 4 勝，則勝場多者贏。</li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>

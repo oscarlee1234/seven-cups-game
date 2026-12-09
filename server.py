@@ -17,7 +17,8 @@ WIN_TARGET = 4
 TOTAL_ROUNDS = 7
 REVEAL_DELAY_SECONDS = 2.8
 
-STATIC_DIR = Path(__file__).parent / "static"
+BASE_DIR = Path(__file__).parent
+STATIC_DIR = BASE_DIR / "static" if (BASE_DIR / "static").is_dir() else BASE_DIR
 
 
 def generate_room_code(existing: Dict[str, Any]) -> str:
@@ -603,7 +604,11 @@ def create_app() -> web.Application:
     app.router.add_get("/", index_handler)
     app.router.add_get("/health", health_handler)
     app.router.add_get("/ws", websocket_handler)
-    app.router.add_static("/static", STATIC_DIR)
+    if (BASE_DIR / "static").is_dir():
+        app.router.add_static("/static", BASE_DIR / "static")
+    else:
+        app.router.add_get("/static/style.css", lambda _: web.FileResponse(BASE_DIR / "style.css"))
+        app.router.add_get("/static/app.js", lambda _: web.FileResponse(BASE_DIR / "app.js"))
     app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)
     return app

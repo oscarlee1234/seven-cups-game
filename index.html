@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>七杯心理戰 | Seven Cups Duel</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <div class="app-shell">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">🏆</span>
+        <div>
+          <h1>七杯心理戰</h1>
+          <span class="brand-sub">SEVEN CUPS DUEL</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div id="roomBadge" class="room-badge hidden">
+          <span>房號 <strong id="roomCodeText">------</strong></span>
+          <button id="copyLinkTopBtn" class="btn-chip" type="button">複製連結</button>
+        </div>
+        <button id="rulesModalBtn" class="btn-ghost" type="button">規則說明</button>
+      </div>
+    </header>
+
+    <!-- Toast notifications -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- LOBBY SCREEN -->
+    <main id="lobbyScreen" class="screen">
+      <section class="lobby-card">
+        <div class="lobby-hero">
+          <div class="hero-cups">
+            <span class="mini-cup color-A">A</span>
+            <span class="mini-cup color-B">B</span>
+            <span class="mini-cup color-C">C</span>
+            <span class="mini-cup color-D">D</span>
+            <span class="mini-cup color-C">C</span>
+            <span class="mini-cup color-B">B</span>
+            <span class="mini-cup color-A">A</span>
+          </div>
+          <h2>對稱四色，七杯博弈</h2>
+          <p class="hero-desc">
+            將 0～9 的骰子秘密藏入 7 個杯子中，靠顏色推測對手底牌，先奪 4 勝者稱王！
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label for="playerNameInput">你的暱稱（選填）</label>
+          <input id="playerNameInput" type="text" maxlength="16" placeholder="例如：小明" />
+        </div>
+
+        <div id="inviteJoinBox" class="invite-join-box hidden">
+          <p>你收到了一個對戰邀請！房號：<strong id="inviteRoomCode"></strong></p>
+          <button id="joinInvitedBtn" class="btn-primary btn-lg" type="button">立即加入對戰</button>
+          <button id="cancelInviteBtn" class="btn-link" type="button">改為建立新房間</button>
+        </div>
+
+        <div id="standardLobbyActions" class="lobby-actions">
+          <button id="createRoomBtn" class="btn-primary btn-lg" type="button">建立新房間</button>
+
+          <div class="divider"><span>或輸入房號加入</span></div>
+
+          <div class="join-row">
+            <input id="roomCodeInput" type="text" maxlength="6" placeholder="輸入 6 碼房號" />
+            <button id="joinRoomBtn" class="btn-secondary" type="button">加入房間</button>
+          </div>
+        </div>
+
+        <div class="quick-rules">
+          <div class="qr-item"><strong>杯子順序</strong><span>A B C D C B A（同字母同色）</span></div>
+          <div class="qr-item"><strong>部署規則</strong><span>左小右大（≥）、總點數 ≤ 30、0～9 各最多 2 枚</span></div>
+          <div class="qr-item"><strong>勝負規則</strong><span>先手出杯只露顏色 → 後手應戰 → 點數大者勝，先 4 勝贏</span></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- WAITING SCREEN -->
+    <main id="waitingScreen" class="screen hidden">
+      <section class="waiting-card">
+        <div class="pulse-ring"></div>
+        <h2>等待對手加入房間…</h2>
+        <p class="waiting-sub">把下方連結傳給朋友，打開網址就能直接開戰！</p>
+
+        <div class="share-box">
+          <input id="shareUrlInput" type="text" readonly />
+          <button id="copyShareBtn" class="btn-primary" type="button">複製邀請連結</button>
+        </div>
+
+        <div class="room-code-big">
+          房號：<span id="waitingRoomCode">------</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- SETUP SCREEN -->
+    <main id="setupScreen" class="screen hidden">
+      <section class="game-panel">
+        <div class="panel-header">
+          <div>
+            <h2>秘密部署你的 7 個杯子</h2>
+            <p class="panel-sub">點選下方杯子，再點選數字放入骰子。規則：<strong>由左至右遞增（≥）</strong>、<strong>總點數 ≤ 30</strong>、<strong>每數字最多 2 枚</strong>。</p>
+          </div>
+          <div class="opp-status-pill">
+            <span class="dot" id="setupOppDot"></span>
+            <span id="setupOppStatus">對手部署中…</span>
+          </div>
+        </div>
+
+        <!-- Sum & validation meter -->
+        <div class="setup-stats">
+          <div class="stat-box">
+            <span class="stat-label">目前總點數</span>
+            <span class="stat-value" id="setupSumText">0 / 30</span>
+          </div>
+          <div class="sum-bar-track">
+            <div id="setupSumBar" class="sum-bar-fill" style="width: 0%"></div>
+          </div>
+          <div id="setupValidationMsg" class="validation-msg">請為 7 個杯子各放入 1 顆骰子</div>
+        </div>
+
+        <!-- 7 Cups row -->
+        <div class="setup-cups-wrap">
+          <div class="direction-hint">
+            <span>最小</span>
+            <span class="direction-line"></span>
+            <span>最大</span>
+          </div>
+          <div id="setupCupsRow" class="setup-cups-row"></div>
+        </div>
+
+        <!-- Dice Palette (0-9 x2) -->
+        <div class="dice-palette-section">
+          <div class="palette-header">
+            <span>骰子庫（0～9 各兩枚）</span>
+            <div class="palette-tools">
+              <button id="randomSetupBtn" class="btn-ghost btn-sm" type="button">🎲 隨機合法配置</button>
+              <button id="clearSetupBtn" class="btn-ghost btn-sm" type="button">清空重排</button>
+            </div>
+          </div>
+          <div id="dicePalette" class="dice-palette"></div>
+        </div>
+
+        <!-- Submit Controls -->
+        <div class="setup-footer">
+          <button id="submitSetupBtn" class="btn-primary btn-lg" type="button" disabled>確認部署並鎖定</button>
+          <button id="cancelReadyBtn" class="btn-secondary btn-lg hidden" type="button">取消鎖定（重新修改）</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- PLAYING / GAMEOVER SCREEN -->
+    <main id="battleScreen" class="screen hidden">
+      <!-- Scoreboard HUD -->
+      <section class="hud-bar">
+        <div class="player-hud opp-hud">
+          <div class="hud-name">
+            <span class="dot" id="battleOppDot"></span>
+            <span id="hudOppName">對手</span>
+          </div>
+          <div class="score-pips" id="hudOppPips"></div>
+          <div class="hud-score"><strong id="hudOppScore">0</strong> / 4</div>
+        </div>
+
+        <div class="round-hud">
+          <span class="round-label" id="hudRoundText">第 1 / 7 回合</span>
+          <span class="turn-tag" id="hudFirstTag">先手：—</span>
+        </div>
+
+        <div class="player-hud my-hud">
+          <div class="hud-name">
+            <span class="dot online"></span>
+            <span id="hudMyName">你</span>
+          </div>
+          <div class="score-pips" id="hudMyPips"></div>
+          <div class="hud-score"><strong id="hudMyScore">0</strong> / 4</div>
+        </div>
+      </section>
+
+      <div class="battle-layout">
+        <div class="battle-main">
+          <!-- Opponent Remaining Cups (Colors only!) -->
+          <section class="zone-card opponent-zone">
+            <div class="zone-header">
+              <span class="zone-title">對手剩餘杯子（僅顯示顏色數量）</span>
+              <span class="zone-hint">無法得知左右位置</span>
+            </div>
+            <div id="oppRemainingColors" class="opp-color-counts"></div>
+          </section>
+
+          <!-- Center Arena -->
+          <section class="arena-card">
+            <div id="arenaBanner" class="arena-banner">準備開始對戰…</div>
+
+            <div id="arenaTable" class="arena-table">
+              <div class="pedestal">
+                <span class="pedestal-label" id="leftPedestalLabel">先手出杯</span>
+                <div id="leftPedestalSlot" class="pedestal-slot empty">等待出杯</div>
+              </div>
+
+              <div class="vs-badge">VS</div>
+
+              <div class="pedestal">
+                <span class="pedestal-label" id="rightPedestalLabel">後手應戰</span>
+                <div id="rightPedestalSlot" class="pedestal-slot empty">等待出杯</div>
+              </div>
+            </div>
+
+            <div id="roundResultBar" class="round-result-bar hidden"></div>
+
+            <!-- Game Over Panel inside Arena -->
+            <div id="gameOverPanel" class="gameover-panel hidden">
+              <h2 id="gameOverTitle">遊戲結束</h2>
+              <p id="gameOverSub"></p>
+
+              <div class="reveal-all-box">
+                <div class="reveal-row">
+                  <span class="reveal-label" id="revealOppLabel">對手的完整配置</span>
+                  <div id="revealOppCups" class="reveal-cups-row"></div>
+                </div>
+                <div class="reveal-row">
+                  <span class="reveal-label" id="revealMyLabel">你的完整配置</span>
+                  <div id="revealMyCups" class="reveal-cups-row"></div>
+                </div>
+              </div>
+
+              <div class="gameover-actions">
+                <button id="rematchBtn" class="btn-primary btn-lg" type="button">再來一局</button>
+                <span id="rematchStatus" class="rematch-status"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- My Cups -->
+          <section class="zone-card my-zone">
+            <div class="zone-header">
+              <span class="zone-title">你的杯子（左小 → 右大）</span>
+              <span id="myActionHint" class="zone-hint">輪到你時點擊未使用的杯子出戰</span>
+            </div>
+            <div id="myBattleCups" class="battle-cups-row"></div>
+          </section>
+        </div>
+
+        <!-- History Sidebar -->
+        <aside class="history-card">
+          <div class="zone-header">
+            <span class="zone-title">對戰紀錄</span>
+            <span class="zone-hint">已亮牌點數</span>
+          </div>
+          <div id="historyList" class="history-list">
+            <div class="history-empty">尚未有回合紀錄</div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rulesModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>《七杯心理戰》完整規則</h3>
+        <button id="closeRulesBtn" class="btn-icon" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <ul>
+          <li><strong>杯子配置：</strong>每人各有 7 個杯子，由左至右顏色固定為 <code>A - B - C - D - C - B - A</code>（同字母同色）。</li>
+          <li><strong>骰子庫：</strong>每人各自擁有 0～9 的骰子各 2 枚（每個數字最多用 2 次）。</li>
+          <li><strong>秘密部署：</strong>每個杯子放 1 枚骰子，<strong>7 杯總點數 ≤ 30</strong>，且<strong>右邊杯子的點數必須 ≥ 左邊杯子</strong>。</li>
+          <li><strong>出杯心理戰：</strong>首回合隨機決定先手。先手選一個杯子放到桌上，<strong>後手只看得到顏色</strong>（不知道是左邊還右邊的杯子，也不知道點數），接著後手選一個杯子應戰。</li>
+          <li><strong>比大小與勝負：</strong>雙方亮牌，點數大者得 1 分，並成為下一回合的先手。</li>
+          <li><strong>平手規則：</strong>雙方點數相同時都不加分、兩杯消耗，下一回合仍由上一回合的先手繼續先出。</li>
+          <li><strong>獲勝條件：</strong>先拿到 <strong>4 勝</strong>者立即獲勝！若 7 回合打完沒人達 4 勝，則勝場較多者勝（同分則平手）。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
